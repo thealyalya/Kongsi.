@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kongsi. · Food Donation Management System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f7f1e3;--surface:#fffdf7;--ink:#45382a;--muted:#7a6a58;--line:#e3d9c1;--leaf:#2e7d4f;--leaf-ink:#fff;--ok:#2e7d4f;--ok-ink:#fff;--sun:#f4b04a;--sun-ink:#4a2f00;--bad:#b4442c;--soft:#e6eed3;--clay:#c4693d;--sand:#efe5cf;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{border-bottom:5px solid var(--clay);background:#fffaf0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0}
+.brand{font:800 22px "Bricolage Grotesque",Figtree,sans-serif;color:var(--leaf)}
+#who{display:flex;gap:10px;align-items:center}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hero{padding:36px 0 24px}
+.hero h1{font-size:clamp(32px,5.5vw,54px);font-weight:800;max-width:16ch;letter-spacing:-.02em}
+.hero p{max-width:56ch;color:var(--muted);margin:12px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-width:150px}
+.stat b{display:block;font:800 30px "Bricolage Grotesque",sans-serif}
+.stat span{color:var(--muted);font-size:14px}
+.stat{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+.stat b,.stat span{color:var(--sun-ink)}
+
+main{padding-bottom:60px}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+section.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+section.panel h2{font-size:22px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.item{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.item:first-of-type{border-top:0}
+.item h3{font-size:17px}
+.meta{color:var(--muted);font-size:14px}
+.nw{white-space:nowrap}
+.acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:9px 14px;font:600 14px Figtree,sans-serif;cursor:pointer;background:var(--leaf);color:var(--leaf-ink)}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.no{background:none;color:var(--bad);border:1px solid var(--bad)}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft)}
+.tag.pending{background:var(--sun);color:var(--sun-ink)}
+.tag.approved,.tag.available,.tag.collected,.tag.active,.tag.verified{background:var(--ok);color:var(--ok-ink)}
+.tag.claimed{background:#ead7bd;color:#5b3d1a}
+.tag.rejected,.tag.inactive,.tag.expired,.tag.cancelled{background:none;border:1px solid var(--bad);color:var(--bad)}
+form{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+form label{display:grid;gap:3px;font-size:14px;font-weight:600}
+form .full{grid-column:1/-1}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input[type=number].q{width:68px}
+.hint{font-weight:400;color:var(--muted);font-size:13px}
+.empty{color:var(--muted);padding:14px;background:var(--soft);border-radius:10px;font-size:15px}
+.notice{padding:14px;border-radius:10px;background:var(--sun);color:var(--sun-ink);margin-bottom:14px;font-size:15px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:0}
+.login{max-width:460px;margin:48px auto}
+.login h1{font-size:36px;margin-bottom:6px}
+.demo{margin-top:18px;font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:12px 14px}
+.demo code{color:var(--ink);font-weight:600}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}
+.toast.on{opacity:1}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none;counter-reset:s}
+.flow li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:99px;font-size:14px;transition:background .15s}
+.flow li:hover{background:var(--soft)}
+.flow button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:6px 14px;border-radius:99px}
+.flow button::before{content:counter(s)". ";font-weight:800;color:var(--leaf)}
+footer{background:var(--sand);border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:14px}
+@media (max-width:560px){form{grid-template-columns:1fr}}
+@media (max-width:600px){
+.wrap{padding:0 14px}
+.bar{flex-wrap:nowrap;gap:8px;padding:10px 0}
+.brand{font-size:19px;flex:none}.brand svg{width:30px;height:30px}
+#who{gap:6px;min-width:0;font-size:13px}
+#who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{padding:22px 0 14px}
+.hero h1{font-size:28px;max-width:none}
+.hero p{font-size:15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.stat{min-width:0;padding:10px 12px}
+.stat b{font-size:24px}.stat span{font-size:13px;line-height:1.25;display:block}
+.flow{gap:6px}.flow button{padding:8px 12px}
+.panel,section.panel{padding:16px}
+.login{margin:24px auto}.login h1{font-size:28px}
+input,select,textarea{font-size:16px}
+.btn,button.btn{min-height:44px}
+.acts{width:100%}
+.acts .btn{flex:1 1 auto}
+.item{align-items:flex-start}
+.item>.tag,.item>span.tag{margin-top:4px}
+.tw table,.tw thead,.tw tbody,.tw tr,.tw td{display:block;width:100%}
+.tw thead{display:none}
+.tw tr{border-top:1px solid var(--line);padding:8px 0}
+.tw td{border:0;padding:3px 0;white-space:normal;display:flex;justify-content:space-between;gap:12px;text-align:right}
+.tw td::before{content:attr(data-l);font-weight:600;color:var(--muted);text-align:left;flex:none}
+.tw td:empty{display:none}
+.tw td[data-l=""]::before{content:none}
+.tw td[data-l=""]{justify-content:flex-end}
+footer{font-size:13px}
+}
+
+body{background:linear-gradient(180deg,#dfe9c9,var(--bg) 420px) no-repeat var(--bg)}
+html{scroll-behavior:smooth}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.brand svg{width:38px;height:38px;flex:none}
+.btn{transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(46,125,79,.28)}
+.btn:active{transform:none;box-shadow:none}
+.item{padding:14px 10px;margin:0 -10px;border-radius:10px;transition:background .15s}
+.item:hover{background:var(--soft)}
+.stat{transition:transform .2s}
+.stat:hover{transform:translateY(-3px)}
+input,select{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(46,125,79,.2)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+#pdf{position:fixed;inset:0;background:rgba(20,50,35,.55);display:grid;place-items:center;padding:16px;z-index:50}
+#pdf[hidden]{display:none}
+.box{background:var(--surface);border-radius:14px;width:min(900px,100%);height:min(88vh,100%);display:flex;flex-direction:column;overflow:hidden;animation:rise .25s ease both}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.box object{flex:1;width:100%;border:0}
+.box p{padding:16px}
+.ph{width:84px;height:84px;object-fit:cover;border-radius:10px;float:left;margin-right:12px}
+.ph0{display:grid;place-items:center;background:var(--soft);font-size:34px}
+.item>div:first-child{display:flow-root}
+button.stat{font:inherit;color:inherit;text-align:left;cursor:pointer;display:block}
+button.stat:hover{filter:brightness(.95)}
+.phb{float:left;margin-right:12px;padding:0;border:0;background:none;border-radius:10px;cursor:zoom-in;transition:transform .15s}
+.phb:hover{transform:scale(1.05)}
+.phb .ph{float:none;margin:0;display:block}
+.flash{animation:pulse 1s ease}
+.item.pick{background:#fbe9c9}
+.hl{outline:3px solid #c4693d;outline-offset:2px;background:#f6d9a3!important;border-radius:10px;transition:background .2s}
+.collect{margin-top:6px;padding:8px 12px;border-radius:8px;background:var(--sun);color:var(--sun-ink);font-size:14px;display:inline-block}
+@keyframes pulse{40%{box-shadow:0 0 0 6px rgba(244,176,74,.8)}}
+#app.enter section.panel,#app.enter .login{animation:rise .45s ease both}
+#app.enter section.panel:nth-child(2){animation-delay:.07s}
+#app.enter section.panel:nth-child(3){animation-delay:.14s}
+#app.enter section.panel:nth-child(n+4){animation-delay:.21s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#2e7d4f"/><path d="M8 21h24a12 12 0 0 1-24 0z" fill="#fff"/><path d="M20 19c-1.5-7 1.5-11.500 8.500-12.500 1 7-2 11.500-8.500 12.500z" fill="#f4b04a"/><path d="M20 19c1-4 3-6.500 6-8.500" stroke="#2e7d4f" stroke-width="1.600" fill="none" stroke-linecap="round"/></svg>Kongsi.</div><div id="who"></div></div></header>
+<div class="wrap">
+<div id="top" hidden>
+<div class="hero"><h1>Surplus from the cafeteria, collected by students.</h1>
+<p>Vendors with a verified food-handling certificate list what is left at the end of the day. The administrator monitors the listings. Students request a portion and collect it on campus.</p>
+<div class="stats" id="stats"></div></div>
+<ol class="flow" id="flow"></ol>
+</div>
+<main id="app"></main>
+</div>
+<footer><div class="wrap">TMF1913 System Analysis and Design · Food Donation Management System · Demo data is saved in this browser only.</div></footer>
+<div id="pdf" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+let me=null,view='browse',uid=10,auto=true,want=null;const EXPIRY_HOURS=4;
+const U=[
+{role:'admin',name:'Administrator',login:'admin',pw:'admin123',st:'active'},
+{role:'student',name:'Aina',login:'112233',pw:'Unimas!030512130045',st:'active'},
+{role:'student',name:'Daniel',login:'114455',pw:'Unimas!040101140021',st:'active'},
+{role:'vendor',name:'Cafe Kenanga',login:'kenanga',pw:'kenanga123',st:'active',certSt:'verified',certs:{kkm:{name:'kkm-premises-registration.pdf',exp:'2027-06-30'},lpm:{name:'lpm-food-handler.pdf',exp:'2027-06-30'}}},
+{role:'vendor',name:'FCSIT Cafe',login:'fcsit',pw:'fcsit12345',st:'active',certSt:'pending',certs:{kkm:{name:'fcsit-kkm-registration.pdf',exp:'2027-03-15'},lpm:{name:'fcsit-lpm-food-handler.pdf',exp:'2027-03-15'}}}];
+const L=[
+{id:1,name:'Nasi lemak with chicken',vendor:'Cafe Kenanga',qty:12,left:12,exp:'Today 6:00 pm',time:fmtRange(Date.now(),Date.now()+EXPIRY_HOURS*36e5),place:'Cafe Kenanga counter',st:'available',until:Date.now()+EXPIRY_HOURS*36e5,created:Date.now()},
+{id:2,name:'Mixed vegetable sandwiches',vendor:'Cafe Kenanga',qty:8,left:8,exp:'Today 7:00 pm',time:fmtRange(Date.now(),Date.now()+EXPIRY_HOURS*36e5),place:'Cafe Kenanga counter',st:'available',until:Date.now()+EXPIRY_HOURS*36e5,created:Date.now()},
+{id:3,name:'Roti canai set',vendor:'Cafe Kenanga',qty:6,left:6,exp:'Today 5:30 pm',time:fmtRange(Date.now(),Date.now()+EXPIRY_HOURS*36e5),place:'Cafe Kenanga counter',st:'available',until:Date.now()+EXPIRY_HOURS*36e5,created:Date.now()}];
+const R=[{id:1,l:2,who:'Daniel',qty:2,st:'approved',at:Date.now()}];
+
+const ISSUES=[];
+const LOGS=[];
+
+function logAction(action,details){
+  LOGS.unshift({
+    id:++uid,
+    actor:me?me.name:'System',
+    role:me?me.role:'system',
+    action,
+    details,
+    at:Date.now()
+  });
+  if(LOGS.length>200) LOGS.length=200;
+}
+
+function reportIssue(type,ref,details){
+  ISSUES.unshift({
+    id:++uid,
+    type,
+    ref,
+    details,
+    reporter:me?me.name:'Unknown',
+    status:'open',
+    at:Date.now()
+  });
+  logAction('Reported an issue',details);
+}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('kongsi',1);r.onupgradeneeded=()=>r.result.createObjectStore('certs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function putCert(k,blob){try{const d=await idb();d.transaction('certs','readwrite').objectStore('certs').put(blob,k)}catch(e){}}
+async function getCert(k){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('certs').objectStore('certs').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
+async function viewCert(k){const [lg,ck]=k.split('|'),b=await getCert(k),u=U.find(x=>x.login===lg),ce=u&&u.certs&&u.certs[ck];if(!ce)return;if(!b)return toast('No PDF is stored for this demo account. Vendors who register have theirs saved.');const url=URL.createObjectURL(b),m=$('#pdf');cur={blob:b,name:ce.name};m.dataset.url=url;m.innerHTML=`<div class="box" role="dialog" aria-label="Certificate"><div class="mh"><b>${esc(u.name)} · ${esc(CERTS.find(c=>c[0]===ck)[1])} (expires ${esc(ce.exp)})</b><span class="acts"><button class="btn" data-sv="1">Save PDF</button><button class="btn alt" data-x="1">Close</button></span></div><object data="${url}" type="application/pdf"><p>This browser cannot preview the PDF inside the page. Press <b>Save PDF</b> to download it and open it on your device.</p></object></div>`;m.hidden=false}
+let cur=null;
+function go(k){const pend=U.some(u=>u.certSt==='pending')?'certs':U.some(u=>u.st==='pending')?'ssign':'certs';const m={student:{a:'avail',w:'myreq',c:'myreq'},vendor:{a:'mylist',w:'mylist',c:'ready'},admin:{a:'lrev',w:pend,c:'rrev'}};const t=document.getElementById(m[me.role][k]);if(!t)return;t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.add('flash','hl');setTimeout(()=>t.classList.remove('flash','hl'),2500)}
+function flow(){
+  const S={
+    student:[
+      ['View available food','avail'],
+      ['Request a portion','avail'],
+      ['Receive automatic confirmation','myreq'],
+      ['Collect food, then press Mark as collected','pickup'],
+      ['Check pickup history','hist']
+    ],
+    vendor:[
+      ['Complete vendor verification','certstatus'],
+      ['Submit surplus food listing','lform'],
+      ['Listing published automatically','mylist'],
+      ['Manage available portions','mylist'],
+      ['See which students collected','ready'],['Review your donation history','vhist']
+    ],
+    admin:[
+      ['Verify vendor documents','certs'],
+      ['Monitor food listings','lrev'],
+      ['Oversee requests and collections','rrev'],
+      ['Manage student and vendor accounts','users']
+    ]
+  };
+
+  $('#flow').innerHTML=S[me.role]
+    .map(s=>`<li><button data-step="${s[1]}">${s[0]}</button></li>`)
+    .join('');
+}
+function step(n){let t=document.getElementById(n);if(!t&&n==='pickup'){toast('No request yet. Your request is confirmed automatically, and the pickup details appear here once you request food.');t=document.getElementById('myreq')}if(!t)return;t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.add('flash','hl');setTimeout(()=>t.classList.remove('flash','hl'),2500)}
+const when=t=>t?new Date(t).toLocaleString('en-MY',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'–';
+function viewPic(id){const x=L.find(l=>l.id==id);if(!x||!x.img)return;const m=$('#pdf');m.dataset.url='';m.innerHTML=`<div class="box" role="dialog" aria-label="Food photo"><div class="mh"><b>${esc(x.name)} · ${esc(x.vendor)}</b><button class="btn alt" data-x="1">Close</button></div><img src="${x.img}" alt="${esc(x.name)}" style="flex:1;min-height:0;width:100%;object-fit:contain;background:var(--soft)"></div>`;m.hidden=false}
+async function savePdf(){try{const d=window.claude&&await claude.use('downloads');if(!d)return toast('Saving is not available here');await d.save({filename:cur.name,data:cur.blob});toast('Certificate saved')}catch(e){if(!e||e.code!=='declined')toast('Could not save the PDF')}}
+function closePdf(){const m=$('#pdf');m.hidden=true;if(m.dataset.url)URL.revokeObjectURL(m.dataset.url);m.innerHTML=''}
+const CERTS=[['kkm','KKM Food Premises Registration',1],['lpm','Food Handler Training Certificate (LPM)',1],['bess','BeSS Recognition Certificate',0]];
+const certBtns=u=>CERTS.filter(c=>u.certs&&u.certs[c[0]]).map(c=>`<button class="btn alt" data-vc="${u.login}|${c[0]}">${c[1]}</button>`).join(' ');
+const thumb=x=>x.img?`<button class="phb" data-pic="${x.id}" aria-label="View full photo of ${esc(x.name)}"><img class="ph" src="${x.img}" alt="${esc(x.name)}"></button>`:`<div class="ph ph0" aria-hidden="true">🍱</div>`;
+async function readCerts(f){const out={},files={};for(const [k,t,r] of CERTS){const file=f.get('f_'+k),exp=f.get('e_'+k);if(!file||!file.size){if(r){toast('Upload your '+t);return null}continue}if(!(await okFile(file)))return null;if(!exp){toast('Add the expiry date for '+t);return null}out[k]={name:file.name,exp};files[k]=file}return{out,files}}
+async function putCerts(login,c){for(const k in c.files)await putCert(login+'|'+k,c.files[k])}
+function photo(file){return new Promise(res=>{if(!file||!file.size||!/^image\//.test(file.type)){toast('Add a photo of the food');return res(null)}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{toast('That file is not a usable image');res(null)};im.src=r.result};r.onerror=()=>{toast('Could not read that photo');res(null)};r.readAsDataURL(file)})}
+const KEY='kongsi-v2';
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify({
+      U:U.map(({url,...u})=>u),
+      L,R,uid,auto,ISSUES,LOGS
+    }));
+
+    me
+      ? sessionStorage.setItem('kongsi-me',me.login)
+      : sessionStorage.removeItem('kongsi-me');
+  }catch(e){}
+}
+(function(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;U.splice(0,U.length,...s.U);L.splice(0,L.length,...s.L);R.splice(0,R.length,...s.R);uid=s.uid;
+auto=s.auto;
+ISSUES.splice(0,ISSUES.length,...(s.ISSUES||[]));
+LOGS.splice(0,LOGS.length,...(s.LOGS||[]));me=U.find(u=>u.login===sessionStorage.getItem('kongsi-me'))||null}catch(e){}})();
+const $=s=>document.querySelector(s);
+const cap=s=>String(s).trim().replace(/\s+/g,' ').replace(/(^|[\s\-(\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ln=id=>L.find(x=>x.id===id);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+const TL={claimed:'Fully claimed',available:'Available'};
+function tag(s){return `<span class="tag ${s}">${TL[s]||s[0].toUpperCase()+s.slice(1)}</span>`}
+function stats(){
+const avail=L.filter(x=>x.st==='available').reduce((a,x)=>a+x.left,0);
+$('#stats').innerHTML=`<button class="stat hot" data-go="a"><b>${avail}</b><span>portions available now</span></button>
+${me&&me.role==='admin'?`<button class="stat" data-go="w"><b>${U.filter(u=>u.certSt==='pending').length+U.filter(u=>u.st==='pending').length}</b><span>waiting for verification</span></button>`:''}
+<button class="stat" data-go="c"><b>${R.filter(r=>r.st==='collected').length}</b><span>collections recorded</span></button>`}
+const certFields=CERTS.map(c=>`<label>${c[1]}<span class="hint">${c[2]?'Required':'Optional'} · PDF only, up to 5 MB</span><input name="f_${c[0]}" type="file" accept="application/pdf,.pdf" ${c[2]?'required':''}></label><label>Expiry date<span class="hint">${c[2]?'Required':'Needed if you upload it'}</span><input name="e_${c[0]}" type="date" ${c[2]?'required':''}></label>`).join('');
+function loginView(){return `<div class="login"><section class="panel"><h1>Log in</h1><p class="sub">Students use their matric number. Vendors and the administrator use their username.</p>
+<form id="login"><label class="full">Matric number or username<input name="user" autocomplete="username" required></label>
+<label class="full">Password<input name="pw" type="password" autocomplete="current-password" required><span class="hint">Students: Unimas! followed by your 12-digit IC number, no dashes.</span></label>
+<p class="err full" id="err" role="alert"></p>
+<button class="btn full" type="submit">Log in</button></form>
+<p class="meta" style="margin:14px 0 0">Student without an account? <button class="btn alt" data-v="sreg">Student sign-up</button><br><span style="display:inline-block;margin-top:10px">Food vendor without an account? <button class="btn alt" data-v="register">Register as a vendor</button></span></p><p class="meta" style="margin:14px 0 0"><button class="btn alt" data-v="browse">← Back to food listings</button></p></section>
+<div class="demo">Demo accounts (made-up data):<br>Aina (Student) <code>112233</code> / <code>Unimas!030512130045</code><br>Daniel (Student) <code>114455</code> / <code>Unimas!040101140021</code><br>Vendor <code>kenanga</code> / <code>kenanga123</code> (certificate verified)<br>Vendor <code>fcsit</code> / <code>fcsit12345</code> (certificate pending)<br>Administrator <code>admin</code> / <code>admin123</code></div></div>`}
+function reg(){return `<div class="login"><section class="panel"><h1>Register as a vendor</h1><p class="sub">Upload your KKM Food Premises Registration and Food Handler Training Certificate (LPM). The BeSS Recognition Certificate is optional. The administrator verifies them before you can list food.</p>
+<form id="reg"><label class="full">Business name<input name="name" autocapitalize="words" required></label>
+<label>Username<input name="login" required></label><label>Password<input name="pw" type="password" minlength="8" required></label>
+${certFields}<button class="btn full" type="submit">Submit registration</button></form>
+<p class="meta" style="margin:14px 0 0"><button class="btn alt" data-v="login">Back to log in</button></p></section></div>`}
+function sreg(){return `<div class="login"><section class="panel"><h1>Student sign-up</h1><p class="sub">${auto?'Your account is ready to use as soon as you register.':'The administrator will approve your account before you can log in.'}</p>
+<form id="sreg"><label class="full">Full name<input name="name" autocapitalize="words" required></label>
+<label>Matric number<input name="login" pattern="\\d{6}" title="6 digits" inputmode="numeric" required></label>
+<label>IC number<input name="ic" pattern="\\d{12}" title="12 digits, no dashes" inputmode="numeric" required><span class="hint">12 digits, no dashes. Used only to set your password.</span></label>
+<p class="hint full">Your password will be Unimas! followed by your IC number.</p>
+<button class="btn full" type="submit">Register</button></form>
+<p class="meta" style="margin:14px 0 0"><button class="btn alt" data-v="login">Back to log in</button></p></section></div>`}
+function clock(t){return new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/AM|PM/,m=>m.toLowerCase())}
+function fmtRange(a,b){return clock(a)+' – '+clock(b)+(new Date(a).getDate()!==new Date(b).getDate()?' (next day)':'')}
+const dd=t=>t?new Date(t).toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'}):'–';
+const colQty=x=>R.filter(r=>r.l===x.id&&r.st==='collected').reduce((a,r)=>a+r.qty,0);
+function dhStatus(x){if(x.st==='cancelled')return['cancelled','Cancelled'];if(colQty(x)===x.qty)return['collected','Fully collected'];if(x.st==='claimed')return['claimed','Fully claimed'];if(x.st==='expired')return['expired','Expired'];return null}
+const hm=ms=>{const m=Math.max(0,Math.round(ms/6e4));return Math.floor(m/60)+'h '+m%60+'m'};
+const leftTxt=x=>x.until?`<span class="nw">${x.st==='expired'?'Expired':'Expires in '+hm(x.until-Date.now())}</span>`:'';
+const dtl=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function sync(){R.forEach(r=>{if(r.st==='pending')r.st='approved'});L.forEach(x=>{if(x.st==='approved')x.st='available';if(x.st==='pending'){x.st='available';if(!x.until)x.until=Date.now()+EXPIRY_HOURS*36e5}const used=R.filter(r=>r.l===x.id&&['pending','approved','collected'].includes(r.st)).reduce((a,r)=>a+r.qty,0);x.left=Math.max(0,x.qty-used);if(x.st==='available'&&x.left===0)x.st='claimed';else if(x.st==='claimed'&&x.left>0)x.st=(x.until&&x.until<=Date.now())?'expired':'available'})}
+function expire(){let ch=false;L.forEach(x=>{if(x.st==='available'&&x.until&&x.until<=Date.now()){x.st='expired';ch=true}});return ch}
+function foodItems(open){return open.length?open.map(x=>`<div class="item"><div>${thumb(x)}<h3>${esc(x.name)}</h3><div class="meta">${esc(x.vendor)} · ${x.left} left${x.until?' · '+leftTxt(x):''}<br>Collect ${esc(x.time)} at ${esc(x.place)}${x.allergens?'<br>Allergens: '+esc(x.allergens):''}${x.storage?'<br>Storage: '+esc(x.storage):''}</div></div><div class="acts"><input class="q" type="number" min="1" max="${x.left}" value="1" id="q${x.id}" aria-label="Portions"><button class="btn" data-req="${x.id}">Request</button></div></div>`).join(''):'<div class="empty">No food is listed right now. Check again after the cafeterias close.</div>'}
+function guest(){const open=L.filter(x=>x.st==='available'&&x.left>0);return `<div class="hero"><h1>Surplus from the cafeteria, collected by students.</h1><p>Browse the food available right now. You only need to log in or register when you want to request something.</p></div><section class="panel" id="avail"><h2>Available surplus food</h2><p class="sub">Listed by verified vendors. Each listing expires automatically after a few hours.</p>${foodItems(open)}</section>`}
+function doWant(){const w=want;want=null;const l=ln(w.l);if(!l||l.st!=='available'||w.q>l.left||R.some(r=>r.l===l.id&&r.who===me.name&&['approved','pending'].includes(r.st))){toast('That food is no longer available. Please choose again.');return}l.left-=w.q;R.push({id:++uid,l:l.id,who:me.name,qty:w.q,st:'approved',at:Date.now()});logAction('Food request automatically allocated',`${me.name} requested ${w.q} portion(s) of ${l.name}`);toast('Request confirmed! Your food is ready for collection.')}
+function student(){
+const open=L.filter(x=>x.st==='available'&&x.left>0),mine=R.filter(r=>r.who===me.name);
+const act=mine.filter(r=>r.st!=='collected'),first=act.find(r=>r.st==='approved'),done=mine.filter(r=>r.st==='collected').sort((a,b)=>(b.done||0)-(a.done||0));
+const hist=done.length?`<div class="tw"><table><thead><tr><th>Food</th><th>Vendor</th><th>Portions</th><th>Collected on</th><th>Collected at</th></tr></thead><tbody>${done.map(r=>`<tr><td>${esc(ln(r.l).name)}</td><td>${esc(ln(r.l).vendor)}</td><td>${r.qty}</td><td>${when(r.done)}</td><td>${esc(ln(r.l).place)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No pickups yet. Food you collect will be listed here.</div>';
+return `<div class="grid"><section class="panel" id="avail"><h2>Available surplus food</h2><p class="sub">Listings from verified vendors.</p>
+${foodItems(open)}</section>
+<section class="panel" id="myreq"><h2>My requests</h2><p class="sub">Track each request until you collect it.</p>
+${act.length?act.map(r=>`<div class="item${r.st==='approved'?' pick':''}"${r===first?' id="pickup"':''}><div><h3>${esc(ln(r.l).name)}</h3><div class="meta">${r.qty} portion(s) from ${esc(ln(r.l).vendor)}</div>${r.st==='approved'?`<div class="collect"><b>Collect here:</b> ${esc(ln(r.l).place)}<br><b>Pickup time:</b> ${esc(ln(r.l).time)}</div>`:`<div class="meta">${esc(ln(r.l).place)}, ${esc(ln(r.l).time)}</div>`}</div>${r.st==='approved'?`<div class="acts"><span class="tag approved">Ready to collect</span><button class="btn" data-col="${r.id}">Mark as collected</button><button class="btn no" data-cancel="${r.id}">Cancel</button></div>`:tag(r.st)}</div>`).join(''):'<div class="empty">No active requests. Pick a listing on the left.</div>'}</section>
+<section class="panel" id="hist" style="grid-column:1/-1"><h2>Pickup history</h2><p class="sub">Food you have collected.</p>${hist}</section></div>`}
+function vendor(){
+const mine=L.filter(x=>x.vendor===me.name),col=R.filter(r=>r.st==='approved'&&ln(r.l).vendor===me.name);
+const ok=me.certSt==='verified';
+const actL=mine.filter(x=>['available','claimed'].includes(x.st));
+const dcol=R.filter(r=>r.st==='collected'&&ln(r.l)&&ln(r.l).vendor===me.name).sort((a,b)=>(b.done||0)-(a.done||0));
+const dist=dcol.reduce((a,r)=>a+r.qty,0);
+const dhHtml=dcol.length?dcol.map(r=>{const x=ln(r.l);return `<div class="item"><div>${thumb(x)}<h3>${esc(x.name)}</h3><div class="meta">${r.qty} portion(s) · collected by ${esc(r.who)}</div><div class="meta">${r.at?'Requested '+when(r.at)+' · ':''}Collected ${when(r.done)} · ${esc(x.place)}</div></div><span class="tag collected">Donation completed</span></div>`}).join(''):'<div class="empty">No completed donations yet. Food that students mark as collected appears here.</div>';
+
+const gate=ok?`<form id="add">
+<label class="full">Food name
+    <input name="name" placeholder="e.g. Nasi Lemak" required>
+</label>
+
+<label>Available portions
+    <input name="qty" type="number" min="1" placeholder="e.g. 10" required>
+</label>
+
+<label class="full">Collection deadline<span class="hint">Set automatically to ${EXPIRY_HOURS} hours from now. Change it only if needed.</span><input name="until" type="datetime-local" value="${dtl(Date.now()+EXPIRY_HOURS*36e5)}" min="${dtl(Date.now())}" required></label>
+
+
+<label>Collection location
+    <input name="place" value="${esc(me.place||me.name+' counter')}" required><span class="hint">Remembered from your last listing</span>
+</label>
+
+<details class="full"><summary>Extra food information (optional)</summary><label>Allergens<input name="allergens" placeholder="e.g. peanuts, egg"></label><label>Storage / handling<input name="storage" placeholder="e.g. keep chilled"></label></details>
+<label class="full" style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" name="safe" required style="width:auto;margin-top:4px">I confirm this food was prepared safely and is still fit to eat.</label>
+<label class="full">Food photo (optional)
+    <span class="hint">Add a photo to help students identify the food.</span>
+    <input name="photo" type="file" accept="image/*" capture="environment">
+</label>
+
+<button class="btn full" type="submit">Publish food listing</button>
+</form>`
+:me.certSt==='pending'?`<div class="notice">Your certificates are waiting for administrator verification. You can list food once it is verified.</div>`
+:`<div class="notice">Your documents were rejected. Upload valid certificates again to try again.</div><form id="recert">${certFields}<button class="btn full" type="submit">Upload certificate</button></form>`;
+return `<div class="grid">
+
+<!-- Certificate Status -->
+<section class="panel" id="certstatus">
+    <h2>Certificate Status</h2>
+    <p class="sub">Check your vendor document verification status.</p>
+
+    <div class="item">
+        <div>
+            <h3>Verification status</h3>
+            <div class="meta">Your documents must be verified before listing food.</div>
+        </div>
+        ${tag(me.certSt)}
+    </div>
+
+    <h3 style="margin:14px 0 8px">Submitted Documents</h3>
+    <div class="acts">${certBtns(me)||'<span class="meta">No documents uploaded yet.</span>'}</div>
+
+    ${me.certSt==='rejected'
+        ? `<div class="notice" style="margin-top:14px">Your documents were rejected. Please upload valid certificates again.</div>
+           <form id="recert">${certFields}
+           <button class="btn full" type="submit">Upload certificates again</button></form>`
+        : me.certSt==='pending'
+        ? `<div class="notice" style="margin-top:14px">Your certificates are waiting for administrator verification.</div>`
+        : `<p class="meta" style="margin-top:14px">Your documents have been verified. You can now list surplus food.</p>`
+    }
+</section>
+
+<!-- List Surplus Food -->
+<section class="panel" id="lform">
+    <h2>List Surplus Food</h2>
+    <p class="sub">Share your available surplus food with students.</p>
+    ${ok ? gate : `<div class="notice">You can submit a food listing once your vendor certificates have been verified. Check your Certificate Status panel.</div>`}
+</section>
+
+<section class="panel" id="mylist" style="grid-column:1/-1"><h2>My Listings</h2>
+    <p class="sub">${esc(me.name)} · ${dist} successful donation(s)</p>
+${actL.length?actL.map(x=>`<div class="item"><div>${thumb(x)}<h3>${esc(x.name)}</h3><div class="meta">${x.left} left · ${x.qty-x.left} of ${x.qty} reserved (calculated automatically) · ${esc(x.time)}${x.until?' · '+leftTxt(x):''}</div></div><div class="acts">${tag(x.st)}${x.st==='available'?`<button class="btn no" data-lcancel="${x.id}">Cancel listing</button>`:''}</div></div>`).join(''):'<div class="empty">No active listings.</div>'}
+<h2 id="ready" style="margin-top:22px">Ready for collection</h2><p class="sub">Students mark their food as collected after pickup.</p>
+${col.length?col.map(r=>`<div class="item"><div><h3>${esc(ln(r.l).name)}</h3><div class="meta">${esc(r.who)} · ${r.qty} portion(s)</div></div><span class="tag approved">Awaiting pickup</span></div>`).join(''):'<div class="empty">No requests waiting for pickup.</div>'}</section>
+<section class="panel" id="vhist" style="grid-column:1/-1"><h2>Donation History</h2><p class="sub">Completed transactions only: every request that a student has picked up and marked as collected. Expired and cancelled listings are not included.</p>
+${dhHtml}
+<div class="item"><div><h3>Total portions distributed</h3><div class="meta">Counts only food that students have actually picked up.</div></div><b style="font:800 22px 'Bricolage Grotesque',sans-serif">${dist} portions</b></div></section></div>`}
+function admin(){
+const stu=U.filter(u=>u.role==='student'),vs=U.filter(u=>u.role==='vendor'),btn=u=>`<button class="btn alt" data-tg="${u.login}">${u.st==='active'?'Deactivate':'Activate'}</button>`,row=u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.login)}</td><td>${tag(u.st)}</td><td>${btn(u)}</td></tr>`,vrow=u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.login)}</td><td>${tag(u.st)}</td><td>${tag(u.certSt)}</td><td>${certBtns(u)}</td><td>${btn(u)}</td></tr>`;
+const ps=U.filter(u=>u.role==='student'&&u.st==='pending'),pc=U.filter(u=>u.certSt==='pending'),pr=R.filter(r=>r.st==='pending'),log=R.filter(r=>r.st!=='pending');
+const e=t=>`<div class="empty">${t}</div>`;
+const rq=r=>r.st==='collected'?['collected','Collected']:r.st==='cancelled'?['cancelled','Cancelled']:['pending','Waiting for pickup'],rtag=r=>{const[c,l]=rq(r);return `<span class="tag ${c}">${l}</span>`},nCol=R.filter(r=>r.st==='collected').length,nCan=R.filter(r=>r.st==='cancelled').length,nWait=R.length-nCol-nCan;
+return `<div class="grid">
+
+<section class="panel" id="certs" style="grid-column:1/-1">
+    <h2>Vendor certificates</h2><p class="sub">Verify before a vendor can list food.</p>
+${pc.length?pc.map(u=>`<div class="item"><div><h3>${esc(u.name)}</h3><div class="meta acts">${certBtns(u)}</div></div><div class="acts"><button class="btn" data-cv="${u.login}">Verify</button><button class="btn no" data-cr="${u.login}">Reject</button></div></div>`).join(''):e('No certificates are waiting.')}</section>
+<section class="panel" id="lrev" style="grid-column:1/-1"><h2>Food Listing Monitoring</h2>
+    <p class="sub">Every food listing posted by vendors, with its status.</p>
+${L.length?`<div class="tw"><table><thead><tr><th>Food</th><th>Vendor</th><th>Reserved / total</th><th>Listed on</th><th>Status</th><th>Expiration hours</th></tr></thead><tbody>${[...L].reverse().map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.vendor)}</td><td>${x.qty-x.left} / ${x.qty}</td><td>${when(x.created)}</td><td>${tag(x.st)}</td><td>${x.until&&x.created?Math.round((x.until-x.created)/36e4)/10+' hours'+(x.st==='available'?' · '+leftTxt(x):''):'–'}</td></tr>`).join('')}</tbody></table></div>`:e('No food has been listed yet.')}
+</section>
+
+<section class="panel" id="rrev" style="grid-column:1/-1">
+    <h2>Requests & Collection Monitoring</h2>
+    <p class="sub">Monitor student requests, food allocation and collection status.</p>
+
+    ${R.length?`<div class="acts" style="margin:4px 0 12px"><span class="tag collected">Fully collected: ${nCol}</span><span class="tag cancelled">Cancelled: ${nCan}</span><span class="tag pending">Waiting for pickup: ${nWait}</span></div>`:''}
+    ${R.length?R.map(r=>`<div class="item">
+        <div>
+            <h3>${esc(ln(r.l).name)}</h3>
+            <div class="meta">
+                Student: ${esc(r.who)} · ${r.qty} portion(s)
+            </div>
+            <div class="meta">
+                Vendor: ${esc(ln(r.l).vendor)} · ${ln(r.l).left} portion(s) remaining${r.done?' · Collected '+when(r.done):''}
+            </div>
+        </div>
+        ${rtag(r)}
+    </div>`).join(''):e('No student requests recorded yet.')}
+</section>
+<section class="panel" id="ssign" style="display:flex;flex-direction:column"><h2>Student sign-ups</h2><p class="sub">New students can register themselves.</p>
+<div class="item"><div><h3>Approve automatically</h3><div class="meta">${auto?'On: new students can log in straight away.':'Off: new students wait for your approval.'}</div></div><button class="btn ${auto?'':'alt'}" data-auto="1" aria-pressed="${auto}">${auto?'On':'Off'}</button></div>
+${ps.length?ps.map(u=>`<div class="item"><div><h3>${esc(u.name)}</h3><div class="meta">Matric ${esc(u.login)}</div></div><div class="acts"><button class="btn" data-sa="${u.login}">Approve</button><button class="btn no" data-sr="${u.login}">Reject</button></div></div>`).join(''):`<div class="empty" style="margin-top:auto">No students are waiting.</div>`}</section>
+<section class="panel"><h2>Add a student</h2><p class="sub">The password is set to Unimas! plus the IC number. The IC number is not kept or shown.</p>
+<form id="stu"><label class="full">Full name<input name="name" autocapitalize="words" required></label><label>Matric number<input name="login" pattern="\\d{6}" title="6 digits" required></label>
+<label>IC number<input name="ic" pattern="\\d{12}" title="12 digits, no dashes" inputmode="numeric" required></label><button class="btn full" type="submit">Add student</button></form></section>
+<section class="panel" id="users" style="grid-column:1/-1"><h2>User records</h2><p class="sub">Students and vendors who can log in.</p><h3 style="margin:6px 0 8px">Students (${stu.length})</h3><div class="tw"><table><thead><tr><th>Name</th><th>Matric number</th><th>Status</th><th></th></tr></thead><tbody>${stu.length?stu.map(row).join(''):'<tr><td colspan="4">No students yet.</td></tr>'}</tbody></table></div><h3 style="margin:24px 0 8px">Vendors (${vs.length})</h3><div class="tw"><table><thead><tr><th>Business name</th><th>Username</th><th>Status</th><th>Certificate status</th><th>Documents</th><th></th></tr></thead><tbody>${vs.length?vs.map(vrow).join(''):'<tr><td colspan="6">No vendors yet.</td></tr>'}</tbody></table></div></section></section></div>`}
+function render(){expire();sync();save();
+$('#who').innerHTML=me?`<span class="meta">${esc(me.name)} · ${me.role}</span><button class="btn alt" data-out="1">Log out</button>`:'<button class="btn" data-v="login">Log in</button>';
+$('#top').hidden=!me;
+$('#app').innerHTML=me?{student,vendor,admin}[me.role]():(view==='register'?reg():view==='sreg'?sreg():view==='login'?loginView():guest());
+if(me){stats();flow()}document.querySelectorAll('.tw table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]||''))});const k=me?me.role:view;if(k!==render.k){render.k=k;const a=$('#app');a.classList.remove('enter');void a.offsetWidth;a.classList.add('enter')}}
+document.addEventListener('click',e=>{
+if(e.target.id==='pdf')return closePdf();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.v){view=d.v;return render()}
+if(d.out){me=null;view='browse';return render()}
+if(d.vc)return viewCert(d.vc);
+if(d.pic)return viewPic(d.pic);
+if(d.go)return go(d.go);
+if(d.step)return step(d.step);
+if(d.x)return closePdf();
+if(d.sv)return savePdf();
+if(d.req){
+  const l=ln(+d.req);expire();
+  const q=Number($('#q'+l.id).value);
+  if(!me){want={l:l.id,q};view='login';toast('Log in or register to request this food');return render()}
+  if(me.role!=='student'){toast('Only students can request food');return}
+
+  if(!l||l.st!=='available'){
+    toast('This listing is no longer available');
+    return;
+  }
+
+  if(!Number.isInteger(q)||q<1){
+    toast('Please enter a valid quantity');
+    return;
+  }
+
+  if(q>l.left){
+    toast('Not enough portions remaining');
+    return;
+  }
+
+  const duplicate=R.some(r=>
+    r.l===l.id &&
+    r.who===me.name &&
+    ['approved','pending'].includes(r.st)
+  );
+
+  if(duplicate){
+    toast('You already have an active request for this food');
+    return;
+  }
+
+  // Reserve portions immediately.
+  l.left-=q;
+
+  const request={
+    id:++uid,
+    l:l.id,
+    who:me.name,
+    qty:q,
+    st:'approved',
+    at:Date.now()
+  };
+
+  R.push(request);
+
+  logAction(
+    'Food request automatically allocated',
+    `${me.name} requested ${q} portion(s) of ${l.name}`
+  );
+
+  toast('Request confirmed! Your food is ready for collection.');
+}
+else if(d.lcancel){const x=ln(+d.lcancel);if(x&&x.vendor===me.name&&x.st==='available'){x.st='cancelled';R.forEach(r=>{if(r.l===x.id&&['approved','pending'].includes(r.st))r.st='cancelled'});logAction('Listing cancelled',`${me.name} cancelled ${x.name}`);toast('Listing cancelled. Reserved requests were cancelled.')}}
+else if(d.cancel){const r=R.find(x=>x.id==d.cancel);if(r&&r.st==='approved'){r.st='cancelled';logAction('Request cancelled',`${r.who} cancelled ${ln(r.l).name}`);toast('Request cancelled. The portions are available again.')}}
+else if(d.col){const r=R.find(r=>r.id==d.col);r.st='collected';r.done=Date.now();logAction('Food collected',`${r.who} collected ${ln(r.l).name}`);toast('Marked as collected. It is now in your pickup history and the vendor Donation History.')}
+else if(d.lr){ln(+d.lr).st='rejected';toast('Listing rejected')}
+else if(d.ra){const r=R.find(r=>r.id==d.ra),l=ln(r.l);if(r.qty>l.left){toast('Not enough portions left');return}l.left-=r.qty;r.st='approved';toast('Request approved')}
+else if(d.rr){R.find(r=>r.id==d.rr).st='rejected';toast('Request rejected')}
+else if(d.auto){auto=!auto;toast('Automatic approval is '+(auto?'on':'off'))}
+else if(d.sa){const u=U.find(u=>u.login===d.sa);u.st='active';toast(u.name+' approved')}
+else if(d.sr){const u=U.find(u=>u.login===d.sr);u.st='rejected';toast(u.name+' rejected')}
+else if(d.cv){U.find(u=>u.login===d.cv).certSt='verified';toast('Certificate verified')}
+else if(d.cr){U.find(u=>u.login===d.cr).certSt='rejected';toast('Certificate rejected')}
+else if(d.tg){const u=U.find(u=>u.login===d.tg);u.st=u.st==='active'?'inactive':'active';toast(u.name+' is now '+u.st)}
+else return;
+render()});
+async function okFile(f){if(!f||!f.size){toast('Choose a certificate file');return false}if(!/\.pdf$/i.test(f.name)||(f.type&&f.type!=='application/pdf')||(await f.slice(0,5).text())!=='%PDF-'){toast('The certificate must be a PDF file');return false}if(f.size>5242880){toast('The certificate must be 5 MB or smaller');return false}return true}
+document.addEventListener('submit',async e=>{e.preventDefault();const id=e.target.getAttribute('id'),f=new FormData(e.target);
+if(id==='login'){
+const lg=String(f.get('user')).trim().toLowerCase(),pw=String(f.get('pw')),u=U.find(x=>x.login===lg),er=$('#err');
+if(!u)return er.textContent='No account found. Students: enter your matric number.';
+if(u.role==='student'&&!/^Unimas!\d{12}$/.test(pw))return er.textContent='Student password is Unimas! followed by your 12-digit IC number, no dashes.';
+if(u.pw!==pw)return er.textContent='Wrong password. Check it and try again.';
+if(u.st==='pending')return er.textContent='Your account is waiting for administrator approval. Try again later.';
+if(u.st!=='active')return er.textContent='This account is inactive or was rejected. Contact the administrator.';
+me=u;if(u.role==='student'&&want)doWant();else want=null;return render()}
+if(id==='reg'){
+const lg=String(f.get('login')).trim().toLowerCase();
+if(U.some(u=>u.login===lg))return toast('That username is taken');
+const c=await readCerts(f);if(!c)return;
+U.push({role:'vendor',name:cap(f.get('name')),login:lg,pw:f.get('pw'),st:'active',certSt:'pending',certs:c.out});await putCerts(lg,c);
+view='login';render();return toast('Registered. Log in; listing opens after your certificate is verified')}
+if(id==='recert'){const c=await readCerts(f);if(!c)return;Object.assign(me,{certSt:'pending',certs:c.out});await putCerts(me.login,c);toast('Certificate sent for verification')}
+if(id==='add'){
+  if(me.certSt!=='verified'){
+    toast('Your vendor documents must be verified first');
+    return;
+  }
+
+  const file=f.get('photo');
+  const img=file && file.size ? await photo(file) : '';
+  if(file && file.size && !img)return;
+
+  const qty=Number(f.get('qty'));
+  if(!Number.isInteger(qty)||qty<1){
+    toast('Enter a valid food quantity');
+    return;
+  }
+
+  const until=new Date(f.get('until')).getTime();
+  if(!until||until<=Date.now()){toast('Choose a collection deadline in the future');return}
+  if(until>Date.now()+24*36e5){toast('The deadline can be at most 24 hours from now');return}
+
+  const listing={
+    id:++uid,
+    name:f.get('name'),
+    vendor:me.name,
+    qty,
+    left:qty,
+    until,
+    time:fmtRange(Date.now(),until),
+    allergens:String(f.get('allergens')||'').trim(),
+    storage:String(f.get('storage')||'').trim(),
+    place:f.get('place'),
+    img,
+    st:'available',
+    created:Date.now()
+  };
+
+  me.place=f.get('place');
+  L.push(listing);
+  logAction('Food listing published',
+    `${listing.name} by ${me.name} (${qty} portions)`);
+
+  toast('Food listing published! Students can now view it.');
+}
+if(id==='sreg'){const lg=f.get('login');if(U.some(u=>u.login===lg))return toast('That matric number already has an account');U.push({role:'student',name:cap(f.get('name')),login:lg,pw:'Unimas!'+f.get('ic'),st:auto?'active':'pending'});view='login';render();return toast(auto?'Registered. You can log in now':'Registered. You can log in after the administrator approves you')}
+if(id==='stu'){const lg=f.get('login');if(U.some(u=>u.login===lg))return toast('That matric number already has an account');U.push({role:'student',name:cap(f.get('name')),login:lg,pw:'Unimas!'+f.get('ic'),st:'active'});toast('Student added')}
+render()});
+document.addEventListener('change',e=>{if(e.target.name==='name'&&e.target.form)e.target.value=cap(e.target.value);const f=e.target.type==='file'&&e.target.name!=='photo'&&e.target.files[0];if(f&&!/\.pdf$/i.test(f.name)){toast('Only PDF files are accepted');e.target.value=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pdf').hidden)closePdf()});
+setInterval(()=>{if(expire()&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))render()},30000);
+render();
+</script>
+</body>
+</html>
